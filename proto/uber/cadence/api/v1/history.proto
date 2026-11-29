@@ -395,6 +395,7 @@ message SemaphoreAcquireInitiatedEventAttributes {
   // has since changed.
   google.protobuf.Duration wait_timeout = 2;
   int64 decision_task_completed_event_id = 3;
+  bytes control = 4;
 }
 
 message SemaphoreAcquiredEventAttributes {

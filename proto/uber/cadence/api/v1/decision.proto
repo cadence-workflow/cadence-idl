@@ -162,6 +162,7 @@ message AcquireSemaphoreDecisionAttributes {
   string semaphore_name = 1;
   // Unset or zero means the server's default applies.
   google.protobuf.Duration wait_timeout = 2;
+  bytes control = 3;
 }
 
 message ReleaseSemaphoreDecisionAttributes {
