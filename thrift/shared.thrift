@@ -550,6 +550,7 @@ struct UpsertWorkflowSearchAttributesDecisionAttributes {
 struct AcquireSemaphoreDecisionAttributes {
   10: optional string semaphoreName
   20: optional i32 waitTimeoutSeconds
+  30: optional binary control
 }
 
 struct ReleaseSemaphoreDecisionAttributes {
@@ -961,6 +962,7 @@ struct SemaphoreAcquireInitiatedEventAttributes {
   10: optional string semaphoreName
   20: optional i32 waitTimeoutSeconds
   30: optional i64 (js.type = "Long") decisionTaskCompletedEventId
+  40: optional binary control
 }
 
 struct SemaphoreAcquiredEventAttributes {
