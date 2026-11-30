@@ -1362,11 +1362,14 @@ func (m *UpsertWorkflowSearchAttributesDecisionAttributes) GetSearchAttributes()
 type AcquireSemaphoreDecisionAttributes struct {
 	SemaphoreName string `protobuf:"bytes,1,opt,name=semaphore_name,json=semaphoreName,proto3" json:"semaphore_name,omitempty"`
 	// Unset or zero means the server's default applies.
-	WaitTimeout          *types.Duration `protobuf:"bytes,2,opt,name=wait_timeout,json=waitTimeout,proto3" json:"wait_timeout,omitempty"`
-	Control              []byte          `protobuf:"bytes,3,opt,name=control,proto3" json:"control,omitempty"`
-	XXX_NoUnkeyedLiteral struct{}        `json:"-"`
-	XXX_unrecognized     []byte          `json:"-"`
-	XXX_sizecache        int32           `json:"-"`
+	WaitTimeout *types.Duration `protobuf:"bytes,2,opt,name=wait_timeout,json=waitTimeout,proto3" json:"wait_timeout,omitempty"`
+	// An ID the client picks for this acquire. The server copies it to the
+	// SemaphoreAcquireInitiated event so the client can tell which acquire the
+	// event is for.
+	Control              []byte   `protobuf:"bytes,3,opt,name=control,proto3" json:"control,omitempty"`
+	XXX_NoUnkeyedLiteral struct{} `json:"-"`
+	XXX_unrecognized     []byte   `json:"-"`
+	XXX_sizecache        int32    `json:"-"`
 }
 
 func (m *AcquireSemaphoreDecisionAttributes) Reset()         { *m = AcquireSemaphoreDecisionAttributes{} }

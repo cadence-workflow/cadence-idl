@@ -3685,10 +3685,12 @@ type SemaphoreAcquireInitiatedEventAttributes struct {
 	// has since changed.
 	WaitTimeout                  *types.Duration `protobuf:"bytes,2,opt,name=wait_timeout,json=waitTimeout,proto3" json:"wait_timeout,omitempty"`
 	DecisionTaskCompletedEventId int64           `protobuf:"varint,3,opt,name=decision_task_completed_event_id,json=decisionTaskCompletedEventId,proto3" json:"decision_task_completed_event_id,omitempty"`
-	Control                      []byte          `protobuf:"bytes,4,opt,name=control,proto3" json:"control,omitempty"`
-	XXX_NoUnkeyedLiteral         struct{}        `json:"-"`
-	XXX_unrecognized             []byte          `json:"-"`
-	XXX_sizecache                int32           `json:"-"`
+	// Copied from the AcquireSemaphore decision. Lets the client tell which
+	// acquire this event is for.
+	Control              []byte   `protobuf:"bytes,4,opt,name=control,proto3" json:"control,omitempty"`
+	XXX_NoUnkeyedLiteral struct{} `json:"-"`
+	XXX_unrecognized     []byte   `json:"-"`
+	XXX_sizecache        int32    `json:"-"`
 }
 
 func (m *SemaphoreAcquireInitiatedEventAttributes) Reset() {

@@ -395,6 +395,8 @@ message SemaphoreAcquireInitiatedEventAttributes {
   // has since changed.
   google.protobuf.Duration wait_timeout = 2;
   int64 decision_task_completed_event_id = 3;
+  // Copied from the AcquireSemaphore decision. Lets the client tell which
+  // acquire this event is for.
   bytes control = 4;
 }
 

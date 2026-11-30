@@ -162,6 +162,9 @@ message AcquireSemaphoreDecisionAttributes {
   string semaphore_name = 1;
   // Unset or zero means the server's default applies.
   google.protobuf.Duration wait_timeout = 2;
+  // An ID the client picks for this acquire. The server copies it to the
+  // SemaphoreAcquireInitiated event so the client can tell which acquire the
+  // event is for.
   bytes control = 3;
 }
 
