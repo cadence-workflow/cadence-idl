@@ -31,6 +31,7 @@ enum ReplicationTaskType {
   HistoryV2
   FailoverMarker
   SemaphoreMetadata
+  WorkflowPreparingEnded
 }
 
 enum DomainOperation {
@@ -103,6 +104,16 @@ struct FailoverMarkers{
 	10: optional list<FailoverMarkerAttributes> failoverMarkers
 }
 
+// WorkflowPreparingEndedTaskAttributes replicates the end of the preparing phase of a run, for
+// example the end of a workflow import. The receiver gets the state of the run from its own
+// history, because the end of the preparing phase is not an event.
+struct WorkflowPreparingEndedTaskAttributes {
+  10: optional string domainId
+  20: optional string workflowId
+  30: optional string runId
+  40: optional shared.VersionHistory versionHistory
+}
+
 struct ReplicationTask {
   10: optional ReplicationTaskType taskType
   11: optional i64 (js.type = "Long") sourceTaskId
@@ -113,6 +124,7 @@ struct ReplicationTask {
   80: optional FailoverMarkerAttributes failoverMarkerAttributes
   90: optional i64 (js.type = "Long") creationTime
   100: optional SemaphoreMetadataTaskAttributes semaphoreMetadataTaskAttributes
+  110: optional WorkflowPreparingEndedTaskAttributes workflowPreparingEndedTaskAttributes
 }
 
 struct ReplicationToken {

@@ -53,6 +53,7 @@ message ReplicationTask {
     HistoryTaskV2Attributes history_task_v2_attributes = 7;
     FailoverMarkerAttributes failover_marker_attributes = 8;
     SemaphoreMetadataTaskAttributes semaphore_metadata_task_attributes = 9;
+    WorkflowPreparingEndedTaskAttributes workflow_preparing_ended_task_attributes = 10;
   }
 }
 
@@ -115,6 +116,15 @@ message FailoverMarkerToken {
   FailoverMarkerAttributes failover_marker = 2;
 }
 
+// WorkflowPreparingEndedTaskAttributes replicates the end of the preparing phase of a run, for
+// example the end of a workflow import. The receiver gets the state of the run from its own
+// history, because the end of the preparing phase is not an event.
+message WorkflowPreparingEndedTaskAttributes {
+  string domain_id = 1;
+  api.v1.WorkflowExecution workflow_execution = 2;
+  VersionHistory version_history = 3;
+}
+
 message ReplicationTaskInfo {
   string domain_id = 1;
   api.v1.WorkflowExecution workflow_execution = 2;
@@ -136,6 +146,7 @@ enum ReplicationTaskType {
   REPLICATION_TASK_TYPE_HISTORY_V2 = 6;
   REPLICATION_TASK_TYPE_FAILOVER_MARKER = 7;
   REPLICATION_TASK_TYPE_SEMAPHORE_METADATA = 8;
+  REPLICATION_TASK_TYPE_WORKFLOW_PREPARING_ENDED = 9;
 }
 
 enum DomainOperation {
