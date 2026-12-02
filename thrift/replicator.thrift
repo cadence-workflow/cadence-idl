@@ -104,9 +104,14 @@ struct FailoverMarkers{
 	10: optional list<FailoverMarkerAttributes> failoverMarkers
 }
 
-// WorkflowPreparingEndedTaskAttributes replicates the end of the preparing phase of a run, for
-// example the end of a workflow import. The receiver gets the state of the run from its own
-// history, because the end of the preparing phase is not an event.
+// WorkflowPreparingEndedTaskAttributes tells the standby clusters that the preparing phase of a
+// run ended, for example when a workflow import ends. While a run is preparing, it does not run
+// and it accepts no change. Its events replicate to the standby clusters like other events, but
+// no event marks the end of the preparing phase, so this task carries it.
+// The receiver takes the run out of the preparing phase and gets the state of the run from its
+// own history. The version history is the current branch of the run when the preparing phase
+// ended. The receiver uses it to make sure that its own history has the same events before it
+// changes the state.
 struct WorkflowPreparingEndedTaskAttributes {
   10: optional string domainId
   20: optional string workflowId

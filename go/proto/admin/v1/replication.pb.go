@@ -953,9 +953,14 @@ func (m *FailoverMarkerToken) GetFailoverMarker() *FailoverMarkerAttributes {
 	return nil
 }
 
-// WorkflowPreparingEndedTaskAttributes replicates the end of the preparing phase of a run, for
-// example the end of a workflow import. The receiver gets the state of the run from its own
-// history, because the end of the preparing phase is not an event.
+// WorkflowPreparingEndedTaskAttributes tells the standby clusters that the preparing phase of a
+// run ended, for example when a workflow import ends. While a run is preparing, it does not run
+// and it accepts no change. Its events replicate to the standby clusters like other events, but
+// no event marks the end of the preparing phase, so this task carries it.
+// The receiver takes the run out of the preparing phase and gets the state of the run from its
+// own history. The version history is the current branch of the run when the preparing phase
+// ended. The receiver uses it to make sure that its own history has the same events before it
+// changes the state.
 type WorkflowPreparingEndedTaskAttributes struct {
 	DomainId             string                `protobuf:"bytes,1,opt,name=domain_id,json=domainId,proto3" json:"domain_id,omitempty"`
 	WorkflowExecution    *v1.WorkflowExecution `protobuf:"bytes,2,opt,name=workflow_execution,json=workflowExecution,proto3" json:"workflow_execution,omitempty"`
