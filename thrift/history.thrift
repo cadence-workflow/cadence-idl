@@ -478,6 +478,13 @@ struct WeightedRatelimitUsageQuotaEntry {
   20: required double used
 }
 
+struct ReplicateWorkflowPreparingEndedRequest {
+  10: optional string domainId
+  20: optional string workflowId
+  30: optional string runId
+  40: optional shared.VersionHistory versionHistory
+}
+
 const string WeightedRatelimitUsageQuotasAnyType = "cadence:loadbalanced:update_response_used"
 
 /**
@@ -1109,4 +1116,17 @@ service HistoryService {
       3: shared.ServiceBusyError serviceBusyError,
       4: ShardOwnershipLostError shardOwnershipLostError,
     )
+
+  /**
+  * ReplicateWorkflowPreparingEnded applies the end of the preparing phase of a run from another cluster
+  **/
+  void ReplicateWorkflowPreparingEnded(1: ReplicateWorkflowPreparingEndedRequest replicateWorkflowPreparingEndedRequest)
+  throws (
+    1: shared.BadRequestError badRequestError,
+    2: shared.InternalServiceError internalServiceError,
+    3: shared.EntityNotExistsError entityNotExistError,
+    4: ShardOwnershipLostError shardOwnershipLostError,
+    5: shared.ServiceBusyError serviceBusyError,
+    7: shared.RetryTaskV2Error retryTaskV2Error,
+  )
 }
