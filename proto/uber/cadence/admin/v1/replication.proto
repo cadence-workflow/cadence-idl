@@ -53,6 +53,7 @@ message ReplicationTask {
     HistoryTaskV2Attributes history_task_v2_attributes = 7;
     FailoverMarkerAttributes failover_marker_attributes = 8;
     SemaphoreMetadataTaskAttributes semaphore_metadata_task_attributes = 9;
+    WorkflowPreparingEndedTaskAttributes workflow_preparing_ended_task_attributes = 10;
   }
 }
 
@@ -115,6 +116,20 @@ message FailoverMarkerToken {
   FailoverMarkerAttributes failover_marker = 2;
 }
 
+// WorkflowPreparingEndedTaskAttributes tells the standby clusters that the preparing phase of a
+// run ended, for example when a workflow import ends. While a run is preparing, it does not run
+// and it accepts no change. Its events replicate to the standby clusters like other events, but
+// no event marks the end of the preparing phase, so this task carries it.
+// The receiver takes the run out of the preparing phase and gets the state of the run from its
+// own history. The version history is the current branch of the run when the preparing phase
+// ended. The receiver uses it to make sure that its own history has the same events before it
+// changes the state.
+message WorkflowPreparingEndedTaskAttributes {
+  string domain_id = 1;
+  api.v1.WorkflowExecution workflow_execution = 2;
+  VersionHistory version_history = 3;
+}
+
 message ReplicationTaskInfo {
   string domain_id = 1;
   api.v1.WorkflowExecution workflow_execution = 2;
@@ -136,6 +151,7 @@ enum ReplicationTaskType {
   REPLICATION_TASK_TYPE_HISTORY_V2 = 6;
   REPLICATION_TASK_TYPE_FAILOVER_MARKER = 7;
   REPLICATION_TASK_TYPE_SEMAPHORE_METADATA = 8;
+  REPLICATION_TASK_TYPE_WORKFLOW_PREPARING_ENDED = 9;
 }
 
 enum DomainOperation {

@@ -282,6 +282,7 @@ struct TransferTaskInfo {
   36: optional string originalTaskList
   38: optional shared.TaskListKind originalTaskListKind
   40: optional string semaphoreName
+  42: optional bool skipVisibility
 }
 
 struct TimerTaskInfo {
