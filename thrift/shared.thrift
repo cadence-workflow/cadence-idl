@@ -883,8 +883,8 @@ struct MarkerRecordedEventAttributes {
   40: optional Header header
 }
 
-// The original history event whose signal was reapplied.
-struct ReappliedSignalSource {
+// Identifies a history event by run ID, event ID, and version.
+struct HistoryEventReference {
   10: optional string runId
   20: optional i64 (js.type = "Long") eventId
   30: optional i64 (js.type = "Long") version
@@ -895,7 +895,8 @@ struct WorkflowExecutionSignaledEventAttributes {
   20: optional binary input
   30: optional string identity
   40: optional string requestId
-  50: optional ReappliedSignalSource reappliedFrom
+  // The original event for a reapplied signal. This reference is preserved across resets.
+  50: optional HistoryEventReference origin
 }
 
 struct WorkflowExecutionTerminatedEventAttributes {
