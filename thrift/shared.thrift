@@ -883,11 +883,20 @@ struct MarkerRecordedEventAttributes {
   40: optional Header header
 }
 
+// Identifies a history event by run ID, event ID, and version.
+struct HistoryEventReference {
+  10: optional string runId
+  20: optional i64 (js.type = "Long") eventId
+  30: optional i64 (js.type = "Long") version
+}
+
 struct WorkflowExecutionSignaledEventAttributes {
   10: optional string signalName
   20: optional binary input
   30: optional string identity
   40: optional string requestId
+  // The original event for a reapplied signal. This reference is preserved across resets.
+  50: optional HistoryEventReference origin
 }
 
 struct WorkflowExecutionTerminatedEventAttributes {
