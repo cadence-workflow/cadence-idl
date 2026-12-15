@@ -485,6 +485,16 @@ struct ReplicateWorkflowPreparingEndedRequest {
   40: optional shared.VersionHistory versionHistory
 }
 
+struct ImportWorkflowExecutionRequest {
+  10: optional string domainUUID
+  20: optional shared.ImportWorkflowExecutionRequest request
+}
+
+struct CompleteImportWorkflowExecutionRequest {
+  10: optional string domainUUID
+  20: optional shared.CompleteImportWorkflowExecutionRequest request
+}
+
 const string WeightedRatelimitUsageQuotasAnyType = "cadence:loadbalanced:update_response_used"
 
 /**
@@ -1129,4 +1139,33 @@ service HistoryService {
     5: shared.ServiceBusyError serviceBusyError,
     7: shared.RetryTaskV2Error retryTaskV2Error,
   )
+
+  /**
+  * ImportWorkflowExecution writes one page of an exported history to a run. The first page creates the run.
+  **/
+  shared.ImportWorkflowExecutionResponse ImportWorkflowExecution(1: ImportWorkflowExecutionRequest importRequest)
+    throws (
+      1: shared.BadRequestError badRequestError,
+      2: shared.InternalServiceError internalServiceError,
+      3: shared.EntityNotExistsError entityNotExistError,
+      4: ShardOwnershipLostError shardOwnershipLostError,
+      5: shared.DomainNotActiveError domainNotActiveError,
+      6: shared.WorkflowExecutionAlreadyStartedError workflowExecutionAlreadyStartedError,
+      7: shared.LimitExceededError limitExceededError,
+      8: shared.ServiceBusyError serviceBusyError,
+    )
+
+  /**
+  * CompleteImportWorkflowExecution ends the import of a run after all its history is written.
+  **/
+  shared.CompleteImportWorkflowExecutionResponse CompleteImportWorkflowExecution(1: CompleteImportWorkflowExecutionRequest completeImportRequest)
+    throws (
+      1: shared.BadRequestError badRequestError,
+      2: shared.InternalServiceError internalServiceError,
+      3: shared.EntityNotExistsError entityNotExistError,
+      4: ShardOwnershipLostError shardOwnershipLostError,
+      5: shared.DomainNotActiveError domainNotActiveError,
+      6: shared.LimitExceededError limitExceededError,
+      7: shared.ServiceBusyError serviceBusyError,
+    )
 }

@@ -881,4 +881,35 @@ service WorkflowService {
       4: shared.ServiceBusyError serviceBusyError,
       5: shared.AccessDeniedError accessDeniedError,
     )
+
+  /**
+  * ImportWorkflowExecution writes one page of an exported history to a run. The first page creates the run.
+  * The run stays in the preparing state until CompleteImportWorkflowExecution.
+  **/
+  shared.ImportWorkflowExecutionResponse ImportWorkflowExecution(1: shared.ImportWorkflowExecutionRequest request)
+    throws (
+      1: shared.BadRequestError badRequestError,
+      2: shared.InternalServiceError internalServiceError,
+      3: shared.EntityNotExistsError entityNotExistError,
+      4: shared.ServiceBusyError serviceBusyError,
+      5: shared.DomainNotActiveError domainNotActiveError,
+      6: shared.WorkflowExecutionAlreadyStartedError workflowExecutionAlreadyStartedError,
+      7: shared.LimitExceededError limitExceededError,
+      8: shared.AccessDeniedError accessDeniedError,
+    )
+
+  /**
+  * CompleteImportWorkflowExecution ends the import of a run after all its history is written.
+  * The run then continues from the state of its history.
+  **/
+  shared.CompleteImportWorkflowExecutionResponse CompleteImportWorkflowExecution(1: shared.CompleteImportWorkflowExecutionRequest request)
+    throws (
+      1: shared.BadRequestError badRequestError,
+      2: shared.InternalServiceError internalServiceError,
+      3: shared.EntityNotExistsError entityNotExistError,
+      4: shared.ServiceBusyError serviceBusyError,
+      5: shared.DomainNotActiveError domainNotActiveError,
+      6: shared.LimitExceededError limitExceededError,
+      7: shared.AccessDeniedError accessDeniedError,
+    )
 }

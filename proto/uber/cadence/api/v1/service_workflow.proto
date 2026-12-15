@@ -107,6 +107,14 @@ service WorkflowAPI {
   // ExportWorkflowExecution exports the history of a workflow run as raw serialized
   // event batches, page by page. When last_event_id is set, the export stops at that event.
   rpc ExportWorkflowExecution(ExportWorkflowExecutionRequest) returns (ExportWorkflowExecutionResponse);
+
+  // ImportWorkflowExecution writes one page of an exported history to a run. The first page creates the run.
+  // The run stays in the preparing state until CompleteImportWorkflowExecution.
+  rpc ImportWorkflowExecution(ImportWorkflowExecutionRequest) returns (ImportWorkflowExecutionResponse);
+
+  // CompleteImportWorkflowExecution ends the import of a run after all its history is written.
+  // The run then continues from the state of its history.
+  rpc CompleteImportWorkflowExecution(CompleteImportWorkflowExecutionRequest) returns (CompleteImportWorkflowExecutionResponse);
 }
 
 message RestartWorkflowExecutionRequest {
@@ -361,4 +369,52 @@ message WorkflowExportData {
   int32 version = 1;
   WorkflowExecution execution = 2;
   repeated DataBlob history_batches = 3;
+}
+
+message ImportWorkflowExecutionRequest {
+  string domain = 1;
+  // Workflow ID of the new run that the import creates in this domain. It can be different from the workflow ID
+  // of the source run. The server creates the run ID.
+  string workflow_id = 2;
+  // History batches of the source run, in event ID order, as the export gives them.
+  repeated DataBlob history_batches = 3;
+  // Token from the previous response. Empty for the first page.
+  bytes page_token = 4;
+  // Terminates the run of an import in progress for the same workflow ID and starts a new import.
+  bool force_restart = 5;
+  // Policy for an existing run with the same workflow ID. The server reads it on the first page only.
+  WorkflowIdReusePolicy workflow_id_reuse_policy = 6;
+  // Optional. Replaces the task list of the source run. The server reads it on the first page only.
+  string task_list = 7;
+  // Optional. Replaces the execution timeout of the source run. The server reads it on the first page only.
+  google.protobuf.Duration workflow_execution_timeout = 8;
+  // Source run of the history. The server reads it on the first page only.
+  WorkflowExecution source_execution = 9;
+  // Required. ID of the last event in the exported history. To import less history, set last_event_id in the export.
+  // The import is complete when the run has this event. The server reads it on the first page only.
+  int64 import_last_event_id = 10;
+  // Identifies one import attempt. A retry of the first page with the same request ID continues the same run.
+  string request_id = 11;
+}
+
+message ImportWorkflowExecutionResponse {
+  // Workflow ID and run ID of the new run that the import created.
+  WorkflowExecution workflow_execution = 1;
+  // Token for the next page or for CompleteImportWorkflowExecution.
+  bytes page_token = 2;
+  // ID of the next event that the run expects. The client sends the history from this event.
+  int64 next_event_id = 3;
+}
+
+message CompleteImportWorkflowExecutionRequest {
+  string domain = 1;
+  // Workflow ID of the new run that the import created. The page token identifies the run.
+  string workflow_id = 2;
+  // Token from the last ImportWorkflowExecution response.
+  bytes page_token = 3;
+}
+
+message CompleteImportWorkflowExecutionResponse {
+  // Workflow ID and run ID of the new run that the import created.
+  WorkflowExecution workflow_execution = 1;
 }
