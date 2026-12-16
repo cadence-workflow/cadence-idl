@@ -2660,6 +2660,26 @@ struct ExportWorkflowExecutionResponse {
   40: optional i32 version
 }
 
+// Parameters that the server reads on the first page of an import only, when it creates the new run or
+// continues an import in progress.
+struct ImportWorkflowStartParameters {
+  // Required. Source run of the history.
+  10: optional WorkflowExecution sourceExecution
+  // Required. ID of the last event in the exported history. To import less history, set lastEventID in the export.
+  // The import is complete when the run has this event.
+  20: optional i64 (js.type = "Long") importLastEventID
+  // Required. Identifies one import attempt. A retry of the first page with the same request ID continues the same run.
+  30: optional string requestId
+  // Policy for an existing run with the same workflow ID.
+  40: optional WorkflowIdReusePolicy workflowIdReusePolicy
+  // Terminates the run of an import in progress for the same workflow ID and starts a new import.
+  50: optional bool forceRestart
+  // Optional. Replaces the task list of the source run.
+  60: optional string taskList
+  // Optional. Replaces the execution timeout of the source run.
+  70: optional i32 workflowExecutionTimeoutSeconds
+}
+
 struct ImportWorkflowExecutionRequest {
   10: optional string domain
   // Workflow ID of the new run that the import creates in this domain. It can be different from the workflow ID
@@ -2669,21 +2689,8 @@ struct ImportWorkflowExecutionRequest {
   30: optional list<DataBlob> historyBatches
   // Token from the previous response. Empty for the first page.
   40: optional binary pageToken
-  // Terminates the run of an import in progress for the same workflow ID and starts a new import.
-  50: optional bool forceRestart
-  // Policy for an existing run with the same workflow ID. The server reads it on the first page only.
-  60: optional WorkflowIdReusePolicy workflowIdReusePolicy
-  // Optional. Replaces the task list of the source run. The server reads it on the first page only.
-  70: optional string taskList
-  // Optional. Replaces the execution timeout of the source run. The server reads it on the first page only.
-  80: optional i32 workflowExecutionTimeoutSeconds
-  // Source run of the history. The server reads it on the first page only.
-  90: optional WorkflowExecution sourceExecution
-  // Required. ID of the last event in the exported history. To import less history, set lastEventID in the export.
-  // The import is complete when the run has this event. The server reads it on the first page only.
-  100: optional i64 (js.type = "Long") importLastEventID
-  // Identifies one import attempt. A retry of the first page with the same request ID continues the same run.
-  110: optional string requestID
+  // Required on the first page. The server ignores it on later pages.
+  50: optional ImportWorkflowStartParameters startParameters
 }
 
 struct ImportWorkflowExecutionResponse {
@@ -2692,7 +2699,7 @@ struct ImportWorkflowExecutionResponse {
   // Token for the next page or for CompleteImportWorkflowExecution.
   20: optional binary pageToken
   // ID of the next event that the run expects. The client sends the history from this event.
-  30: optional i64 (js.type = "Long") nextEventID
+  30: optional i64 (js.type = "Long") nextEventId
 }
 
 struct CompleteImportWorkflowExecutionRequest {

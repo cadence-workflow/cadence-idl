@@ -380,21 +380,28 @@ message ImportWorkflowExecutionRequest {
   repeated DataBlob history_batches = 3;
   // Token from the previous response. Empty for the first page.
   bytes page_token = 4;
+  // Required on the first page. The server ignores it on later pages.
+  ImportWorkflowStartParameters start_parameters = 5;
+}
+
+// Parameters that the server reads on the first page of an import only, when it creates the new run or
+// continues an import in progress.
+message ImportWorkflowStartParameters {
+  // Required. Source run of the history.
+  WorkflowExecution source_execution = 1;
+  // Required. ID of the last event in the exported history. To import less history, set last_event_id in the export.
+  // The import is complete when the run has this event.
+  int64 import_last_event_id = 2;
+  // Required. Identifies one import attempt. A retry of the first page with the same request ID continues the same run.
+  string request_id = 3;
+  // Policy for an existing run with the same workflow ID.
+  WorkflowIdReusePolicy workflow_id_reuse_policy = 4;
   // Terminates the run of an import in progress for the same workflow ID and starts a new import.
   bool force_restart = 5;
-  // Policy for an existing run with the same workflow ID. The server reads it on the first page only.
-  WorkflowIdReusePolicy workflow_id_reuse_policy = 6;
-  // Optional. Replaces the task list of the source run. The server reads it on the first page only.
-  string task_list = 7;
-  // Optional. Replaces the execution timeout of the source run. The server reads it on the first page only.
-  google.protobuf.Duration workflow_execution_timeout = 8;
-  // Source run of the history. The server reads it on the first page only.
-  WorkflowExecution source_execution = 9;
-  // Required. ID of the last event in the exported history. To import less history, set last_event_id in the export.
-  // The import is complete when the run has this event. The server reads it on the first page only.
-  int64 import_last_event_id = 10;
-  // Identifies one import attempt. A retry of the first page with the same request ID continues the same run.
-  string request_id = 11;
+  // Optional. Replaces the task list of the source run.
+  string task_list = 6;
+  // Optional. Replaces the execution timeout of the source run.
+  google.protobuf.Duration workflow_execution_timeout = 7;
 }
 
 message ImportWorkflowExecutionResponse {
