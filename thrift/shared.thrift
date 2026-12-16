@@ -2659,3 +2659,58 @@ struct ExportWorkflowExecutionResponse {
   30: optional binary nextPageToken
   40: optional i32 version
 }
+
+// Parameters that the server reads on the first page of an import only, when it creates the new run or
+// continues an import in progress.
+struct ImportWorkflowStartParameters {
+  // Required. Source run of the history.
+  10: optional WorkflowExecution sourceExecution
+  // Required. ID of the last event in the exported history. To import less history, set lastEventID in the export.
+  // The import is complete when the run has this event.
+  20: optional i64 (js.type = "Long") importLastEventID
+  // Required. Identifies one import attempt. A retry of the first page with the same request ID continues the same run.
+  30: optional string requestId
+  // Policy for an existing run with the same workflow ID.
+  40: optional WorkflowIdReusePolicy workflowIdReusePolicy
+  // Terminates the run of an import in progress for the same workflow ID and starts a new import.
+  50: optional bool forceRestart
+  // Optional. Replaces the task list of the source run.
+  60: optional string taskList
+  // Optional. Replaces the execution timeout of the source run.
+  70: optional i32 workflowExecutionTimeoutSeconds
+}
+
+struct ImportWorkflowExecutionRequest {
+  10: optional string domain
+  // Workflow ID of the new run that the import creates in this domain. It can be different from the workflow ID
+  // of the source run. The server creates the run ID.
+  20: optional string workflowId
+  // History batches of the source run, in event ID order, as the export gives them.
+  30: optional list<DataBlob> historyBatches
+  // Token from the previous response. Empty for the first page.
+  40: optional binary pageToken
+  // Required on the first page. The server ignores it on later pages.
+  50: optional ImportWorkflowStartParameters startParameters
+}
+
+struct ImportWorkflowExecutionResponse {
+  // Workflow ID and run ID of the new run that the import created.
+  10: optional WorkflowExecution execution
+  // Token for the next page or for CompleteImportWorkflowExecution.
+  20: optional binary pageToken
+  // ID of the next event that the run expects. The client sends the history from this event.
+  30: optional i64 (js.type = "Long") nextEventId
+}
+
+struct CompleteImportWorkflowExecutionRequest {
+  10: optional string domain
+  // Workflow ID of the new run that the import created. The page token identifies the run.
+  20: optional string workflowId
+  // Token from the last ImportWorkflowExecution response.
+  30: optional binary pageToken
+}
+
+struct CompleteImportWorkflowExecutionResponse {
+  // Workflow ID and run ID of the new run that the import created.
+  10: optional WorkflowExecution execution
+}
