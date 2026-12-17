@@ -402,6 +402,8 @@ message ImportWorkflowStartParameters {
   string task_list = 6;
   // Optional. Replaces the execution timeout of the source run.
   google.protobuf.Duration workflow_execution_timeout = 7;
+  // Required. Version from the export response. The server refuses a version that it does not support.
+  int32 export_version = 8;
 }
 
 message ImportWorkflowExecutionResponse {

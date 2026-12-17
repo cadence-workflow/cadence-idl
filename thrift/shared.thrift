@@ -2678,6 +2678,8 @@ struct ImportWorkflowStartParameters {
   60: optional string taskList
   // Optional. Replaces the execution timeout of the source run.
   70: optional i32 workflowExecutionTimeoutSeconds
+  // Required. Version from the export response. The server refuses a version that it does not support.
+  80: optional i32 exportVersion
 }
 
 struct ImportWorkflowExecutionRequest {
