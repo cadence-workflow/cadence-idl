@@ -155,6 +155,7 @@ struct WorkflowExecutionInfo {
   140: optional shared.WorkflowExecution importSourceExecution
   142: optional i64 (js.type = "Long") importTimestampNanos
   144: optional bool importInProgress
+  146: optional list<shared.HistoryEventReference> appliedSignalOrigins
 }
 
 struct ActivityInfo {
